@@ -86,7 +86,7 @@ public class MainActivity extends AppCompatActivity implements  View.OnClickList
 
         // Vérification que la vue cliquée est le bouton Page 2
         if (v.getId() == R.id.button2) {
-
+            /**
             Snackbar.make(
                     v,
                     "On est sur la page 2",
@@ -97,6 +97,12 @@ public class MainActivity extends AppCompatActivity implements  View.OnClickList
                     Log.i("SNACKBAR", "Action du bouton Page 2");
                 }
             }).show();
+             */
+            //lancement de  la deuxième activité
+            Intent intent = new Intent(MainActivity.this, Page2.class);
+            intent.putExtra("info", "Bienvenue sur page 2");
+            intent.putExtra("val", 46);
+            startActivity(intent);
         }
         //action du bouton photo
         else if (v.getId() == R.id.button3) {
