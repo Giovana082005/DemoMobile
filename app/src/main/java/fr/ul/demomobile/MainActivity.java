@@ -33,6 +33,11 @@ public class MainActivity extends AppCompatActivity implements  View.OnClickList
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        //recuperastion des boutons
+        Button boutonPage2 = findViewById(R.id.button2);
+        Button boutonPhoto = findViewById(R.id.button3);
+        boutonPage2.setOnClickListener(this);
+        boutonPhoto.setOnClickListener(this);
         //Initialisation de lanceur photo
          this.LanceurPhoto = registerForActivityResult(
          new ActivityResultContracts.StartActivityForResult(), new ActivityResultCallback<ActivityResult>() {
@@ -40,9 +45,12 @@ public class MainActivity extends AppCompatActivity implements  View.OnClickList
         public void onActivityResult(ActivityResult result) {
         int resCode = result.getResultCode(); //Code retourné par l'activité
         if (resCode == RESULT_OK) {
-        Bundle extras = result.getData().getExtras();
-        Bitmap image = (Bitmap) extras.get("data");
-            String message = "Bonjour !";
+            assert result.getData() != null;
+            Bundle extras = result.getData().getExtras();
+            assert extras != null;
+            Bitmap image = (Bitmap) extras.get("data");
+            assert image != null;
+            String message = "Photo !"+ image.getWidth() + " x " + image.getHeight();;
 
             // Toast pendant 2 secondes (≈ 2000 ms)
             Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
@@ -55,15 +63,10 @@ public class MainActivity extends AppCompatActivity implements  View.OnClickList
             // Toast pendant 2 secondes (≈ 2000 ms)
             Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
 
-            // Message dans les logs
-            Log.i("bouton photo clique", message);
         }
         }
         });
 
-        Button boutonPage2 = findViewById(R.id.button2);
-        Button boutonPhoto = findViewById(R.id.button3);
-        boutonPage2.setOnClickListener(this);
     }
 
     public void onBonjour(View view) {
@@ -80,19 +83,27 @@ public class MainActivity extends AppCompatActivity implements  View.OnClickList
 
     @Override
     public void onClick(View v) {
-        //action du bouton page 2
-        Snackbar.make(
-                v,
-                "On est sur la page 2",
-                Snackbar.LENGTH_SHORT   // ≈ 2 secondes
-        ).setAction("OK", new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Log.i("SNACKBAR", "Action du bouton page 2");
-            }
-        }).show();
 
+        // Vérification que la vue cliquée est le bouton Page 2
+        if (v.getId() == R.id.button2) {
+
+            Snackbar.make(
+                    v,
+                    "On est sur la page 2",
+                    Snackbar.LENGTH_SHORT   // ≈ 2 secondes
+            ).setAction("OK", new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    Log.i("SNACKBAR", "Action du bouton Page 2");
+                }
+            }).show();
+        }
         //action du bouton photo
+        else if (v.getId() == R.id.button3) {
+            // Bouton Photo → lancement de l'appareil photo
 
+            Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+            LanceurPhoto.launch(intent);
+        }
     }
 }
