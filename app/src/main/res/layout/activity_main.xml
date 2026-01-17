@@ -8,9 +8,21 @@
     android:layout_height="match_parent"
     tools:context=".MainActivity">
 
+
+    <ImageView
+        android:id="@+id/imagePhoto"
+        android:layout_width="160dp"
+        android:layout_height="117dp"
+        android:adjustViewBounds="true"
+        android:scaleType="fitCenter"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.549"
+        app:layout_constraintStart_toStartOf="parent"
+        tools:layout_editor_absoluteY="140dp" />
+
     <LinearLayout
-        android:layout_width="371dp"
-        android:layout_height="146dp"
+        android:layout_width="296dp"
+        android:layout_height="36dp"
         android:gravity="center"
         android:orientation="horizontal"
 

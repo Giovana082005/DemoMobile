@@ -7,6 +7,7 @@ import android.provider.MediaStore;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -23,6 +24,9 @@ import com.google.android.material.snackbar.Snackbar;
 public class MainActivity extends AppCompatActivity implements  View.OnClickListener{
     private ActivityResultLauncher<Intent> LanceurPhoto;
     private ActivityResultLauncher<Intent> lanceurPage2;
+    private Button boutonPage2;
+    private Button boutonPhoto;
+    private ImageView impagePhoto;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -35,8 +39,10 @@ public class MainActivity extends AppCompatActivity implements  View.OnClickList
             return insets;
         });
         //recuperastion des boutons
-        Button boutonPage2 = findViewById(R.id.button2);
-        Button boutonPhoto = findViewById(R.id.button3);
+         boutonPage2 = findViewById(R.id.button2);
+        boutonPhoto = findViewById(R.id.button3);
+        impagePhoto = findViewById(R.id.imagePhoto);
+
         boutonPage2.setOnClickListener(this);
         boutonPhoto.setOnClickListener(this);
         //Initialisation de lanceur photo
@@ -50,6 +56,7 @@ public class MainActivity extends AppCompatActivity implements  View.OnClickList
                             Bundle extras = result.getData().getExtras();
                             assert extras != null;
                             Bitmap image = (Bitmap) extras.get("data");
+                            impagePhoto.setImageBitmap(image);
                             assert image != null;
                             String message = "Photo !" + image.getWidth() + " x " + image.getHeight();
                             ;
