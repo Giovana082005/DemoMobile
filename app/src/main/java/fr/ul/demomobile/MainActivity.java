@@ -22,6 +22,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.google.android.material.snackbar.Snackbar;
 public class MainActivity extends AppCompatActivity implements  View.OnClickListener{
     private ActivityResultLauncher<Intent> LanceurPhoto;
+    private ActivityResultLauncher<Intent> lanceurPage2;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -39,33 +40,61 @@ public class MainActivity extends AppCompatActivity implements  View.OnClickList
         boutonPage2.setOnClickListener(this);
         boutonPhoto.setOnClickListener(this);
         //Initialisation de lanceur photo
-         this.LanceurPhoto = registerForActivityResult(
-         new ActivityResultContracts.StartActivityForResult(), new ActivityResultCallback<ActivityResult>() {
-        @Override
-        public void onActivityResult(ActivityResult result) {
-        int resCode = result.getResultCode(); //Code retourné par l'activité
-        if (resCode == RESULT_OK) {
-            assert result.getData() != null;
-            Bundle extras = result.getData().getExtras();
-            assert extras != null;
-            Bitmap image = (Bitmap) extras.get("data");
-            assert image != null;
-            String message = "Photo !"+ image.getWidth() + " x " + image.getHeight();;
+        this.LanceurPhoto = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(), new ActivityResultCallback<ActivityResult>() {
+                    @Override
+                    public void onActivityResult(ActivityResult result) {
+                        int resCode = result.getResultCode(); //Code retourné par l'activité
+                        if (resCode == RESULT_OK) {
+                            assert result.getData() != null;
+                            Bundle extras = result.getData().getExtras();
+                            assert extras != null;
+                            Bitmap image = (Bitmap) extras.get("data");
+                            assert image != null;
+                            String message = "Photo !" + image.getWidth() + " x " + image.getHeight();
+                            ;
 
-            // Toast pendant 2 secondes (≈ 2000 ms)
-            Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
+                            // Toast pendant 2 secondes (≈ 2000 ms)
+                            Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
 
-            // Message dans les logs
-            Log.i("BONJOUR", message);
-        } else {
-            String message = "Image invalie !";
+                            // Message dans les logs
+                            Log.i("BONJOUR", message);
+                        } else {
+                            String message = "Image invalide !";
 
-            // Toast pendant 2 secondes (≈ 2000 ms)
-            Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
+                            // Toast pendant 2 secondes (≈ 2000 ms)
+                            Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
 
-        }
-        }
-        });
+                        }
+                    }
+                });
+        // Initialisation du lanceur Page2
+        this.lanceurPage2 = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                new ActivityResultCallback<ActivityResult>() {
+                    @Override
+                    public void onActivityResult(ActivityResult o) {
+
+                        // Identification du retour de Page2
+                        if (o.getResultCode() == Page2.CODE_RETOUR_PAGE2) {
+
+                            Intent data = o.getData();
+                            if (data != null) {
+
+                                // Récupération de la date
+                                String date = data.getStringExtra("date");
+
+                                // Affichage dans un Toast de 3 secondes
+                                Toast.makeText(
+                                        MainActivity.this,
+                                        "Date reçue : " + date,
+                                        Toast.LENGTH_LONG
+                                ).show();
+                            }
+                        }
+                    }
+                }
+        );
 
     }
 
@@ -102,7 +131,8 @@ public class MainActivity extends AppCompatActivity implements  View.OnClickList
             Intent intent = new Intent(MainActivity.this, Page2.class);
             intent.putExtra("info", "Bienvenue sur page 2");
             intent.putExtra("val", 46);
-            startActivity(intent);
+            lanceurPage2.launch(intent);
+            //startActivity(intent);
         }
         //action du bouton photo
         else if (v.getId() == R.id.button3) {
@@ -110,6 +140,7 @@ public class MainActivity extends AppCompatActivity implements  View.OnClickList
 
             Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
             LanceurPhoto.launch(intent);
+
         }
     }
 }
