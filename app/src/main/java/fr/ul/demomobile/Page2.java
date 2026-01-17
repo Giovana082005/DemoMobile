@@ -12,12 +12,19 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.gms.location.FusedLocationProviderClient;
+
 import java.util.Calendar;
 import java.util.Date;
 
 public class Page2 extends AppCompatActivity implements View.OnClickListener {
 
-    public static final int CODE_RETOUR_PAGE2 = 46; // code spécifique
+    public static final int CODE_RETOUR_PAGE2 = 46;// code spécifique
+    private Button boutonRetour ;
+    private TextView texte ;
+    private Button boutonLocalisation;
+    private FusedLocationProviderClient fusedLocationClient;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,12 +44,16 @@ public class Page2 extends AppCompatActivity implements View.OnClickListener {
         int val = intent.getIntExtra("val", 0);
 
         // Affichage des données
-        TextView texte = findViewById(R.id.textePage2);
+        texte = findViewById(R.id.textePage2);
         texte.setText(info + " - valeur de retour = " + val);
 
         // Bouton Retour
-        Button boutonRetour = findViewById(R.id.boutonRetour);
+        boutonRetour = findViewById(R.id.boutonRetour);
         boutonRetour.setOnClickListener(this);
+
+        //Bouton localisation
+        boutonLocalisation = findViewById(R.id.boutonLocalisation);
+
 
 
     }
