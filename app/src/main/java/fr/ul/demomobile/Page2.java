@@ -62,14 +62,14 @@ public class Page2 extends AppCompatActivity implements View.OnClickListener {
             return insets;
         });
 
-        // Récupération des données
+        // Récupération des données de MainActivity
         Intent intent = getIntent();
         String info = intent.getStringExtra("info");
         int val = intent.getIntExtra("val", 0);
 
         // Affichage des données
         texte = findViewById(R.id.textePage2);
-        texte.setText(info + " - valeur de retour = " + val);
+        texte.setText(info + " - valeur  = " + val);
 
         // Bouton Retour
         boutonRetour = findViewById(R.id.boutonRetour);
@@ -95,6 +95,7 @@ public class Page2 extends AppCompatActivity implements View.OnClickListener {
 
             // Intent de retour
             Intent retour = new Intent();
+            //on envoie la date
             retour.putExtra("date", date.toString());
 
             // Envoi du résultat
