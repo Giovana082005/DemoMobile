@@ -25,7 +25,13 @@ import com.google.android.gms.tasks.CancellationTokenSource;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
 
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.URL;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -151,12 +157,13 @@ public class Page2 extends AppCompatActivity implements View.OnClickListener {
                                 String ville = adresse.getLocality();
                                 String pays = adresse.getCountryName();
 
-                                texteLocalisation.setText(
+                                String t =
                                         "Ville : " + ville +
                                                 "\nPays : " + pays +
                                                 "\nLatitude : " + latitude +
                                                 "\nLongitude : " + longitude
-                                );
+                                ;
+                                recupererMeteo(latitude, longitude, t);
 
                             } else {
                                 texteLocalisation.setText("Adresse non disponible");
@@ -192,4 +199,68 @@ public class Page2 extends AppCompatActivity implements View.OnClickListener {
             }
         }
     }
+
+    private void recupererMeteo(double latitude, double longitude, String text) {
+
+        new Thread(() -> {
+
+            try {
+                // Construction de l’URL
+                String urlStr =
+                        "https://api.open-meteo.com/v1/forecast"
+                                + "?latitude=" + latitude
+                                + "&longitude=" + longitude
+                                + "&current=temperature_2m,"
+                                + "precipitation_probability,cloud_cover,"
+                                + "wind_speed_10m,wind_direction_10m";
+
+                URL url = new URL(urlStr);
+                InputStream is = url.openStream();
+
+                // Lecture du flux
+                BufferedReader reader = new BufferedReader(new InputStreamReader(is));
+                StringBuilder builder = new StringBuilder();
+                String ligne;
+
+                while ((ligne = reader.readLine()) != null) {
+                    builder.append(ligne);
+                }
+
+                reader.close();
+
+                // JSON
+                JSONObject json = new JSONObject(builder.toString());
+
+                JSONObject current = json.getJSONObject("current");
+                JSONObject units = json.getJSONObject("current_units");
+
+                double temperature = current.getDouble("temperature_2m");
+                int pluie = current.getInt("precipitation_probability");
+                int nuages = current.getInt("cloud_cover");
+                double vent = current.getDouble("wind_speed_10m");
+                int directionVent = current.getInt("wind_direction_10m");
+
+                String uniteTemp = units.getString("temperature_2m");
+                String uniteVent = units.getString("wind_speed_10m");
+
+                String t =
+                        "Température : " + temperature + " " + uniteTemp + "\n"
+                                + " Proba Pluie : " + pluie + " %\n"
+                                + "Couverture nuageuse : " + nuages + " %\n"
+                                + "Vitesse Vent : " + vent + " " + uniteVent + "\n"
+                                + "Direction vent : " + directionVent + "°";
+
+                // Mise à jour de l’UI (thread principal)
+                runOnUiThread(() -> texteLocalisation.setText(text +"\n"  + t));
+
+
+            } catch (Exception e) {
+                runOnUiThread(() ->
+                        texteLocalisation.setText("Erreur récupération météo")
+                );
+            }
+
+        }).start();
+    }
+
 }
