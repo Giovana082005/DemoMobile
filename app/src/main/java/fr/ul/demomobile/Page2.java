@@ -3,6 +3,8 @@ package fr.ul.demomobile;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.location.Address;
+import android.location.Geocoder;
 import android.location.Location;
 import android.os.Bundle;
 import android.view.View;
@@ -23,8 +25,11 @@ import com.google.android.gms.tasks.CancellationTokenSource;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
 
+import java.io.IOException;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
+import java.util.Locale;
 
 public class Page2 extends AppCompatActivity implements View.OnClickListener {
 
@@ -123,9 +128,44 @@ public class Page2 extends AppCompatActivity implements View.OnClickListener {
                 public void onSuccess(Location loc) {
                     // position peut être null
                     if (loc != null) {
+                        /**
                         String message = "Latitude : " + loc.getLatitude()
                                 + "\nLongitude : " + loc.getLongitude();
                         texteLocalisation.setText(message);
+                         else {
+                         texteLocalisation.setText("Localisation non disponible 1");
+                         }
+                         */
+                        double latitude = loc.getLatitude();
+                        double longitude = loc.getLongitude();
+
+                        Geocoder geocoder = new Geocoder(Page2.this, Locale.getDefault());
+
+                        try {
+                            List<Address> adresses = geocoder.getFromLocation(latitude, longitude, 1);
+
+                            if (adresses != null && !adresses.isEmpty()) {
+
+                                Address adresse = adresses.get(0);
+
+                                String ville = adresse.getLocality();
+                                String pays = adresse.getCountryName();
+
+                                texteLocalisation.setText(
+                                        "Ville : " + ville +
+                                                "\nPays : " + pays +
+                                                "\nLatitude : " + latitude +
+                                                "\nLongitude : " + longitude
+                                );
+
+                            } else {
+                                texteLocalisation.setText("Adresse non disponible");
+                            }
+
+                        } catch (IOException e) {
+                            texteLocalisation.setText("Erreur de géocodage");
+                        }
+
                     } else {
                         texteLocalisation.setText("Localisation non disponible 1");
                     }
