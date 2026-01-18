@@ -1,6 +1,9 @@
 package fr.ul.demomobile;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.location.Location;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -8,23 +11,33 @@ import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
+import com.google.android.gms.tasks.CancellationTokenSource;
+import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.gms.tasks.Task;
 
 import java.util.Calendar;
 import java.util.Date;
 
 public class Page2 extends AppCompatActivity implements View.OnClickListener {
 
-    public static final int CODE_RETOUR_PAGE2 = 46;// code spécifique
-    private Button boutonRetour ;
-    private TextView texte ;
-    private Button boutonLocalisation;
-    private FusedLocationProviderClient fusedLocationClient;
+    public static final int CODE_RETOUR_PAGE2 = 46; // code spécifique
+    private static final int CODE_PERMISSION_LOCATION = 100;
 
+    private Button boutonRetour;
+    private Button boutonLocalisation;
+    private TextView texte;
+    private TextView texteLocalisation;
+
+    // Client de localisation
+    private FusedLocationProviderClient clientPosition;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,7 +51,7 @@ public class Page2 extends AppCompatActivity implements View.OnClickListener {
             return insets;
         });
 
-        //Récupération des données
+        // Récupération des données
         Intent intent = getIntent();
         String info = intent.getStringExtra("info");
         int val = intent.getIntExtra("val", 0);
@@ -51,23 +64,92 @@ public class Page2 extends AppCompatActivity implements View.OnClickListener {
         boutonRetour = findViewById(R.id.boutonRetour);
         boutonRetour.setOnClickListener(this);
 
-        //Bouton localisation
+        // Bouton localisation
         boutonLocalisation = findViewById(R.id.boutonLocalisation);
+        boutonLocalisation.setOnClickListener(this);
 
+        // Récupération de la TextView
+        texteLocalisation = findViewById(R.id.texteLocalisation);
 
-
+        // Initialisation du client de localisation
+        clientPosition = LocationServices.getFusedLocationProviderClient(this);
     }
 
     @Override
     public void onClick(View v) {
-        Date date = Calendar.getInstance().getTime();
 
-        // Intent de retour
-        Intent retour = new Intent();
-        retour.putExtra("date", date.toString());
+        if (v.getId() == R.id.boutonRetour) {
 
-        // Envoi du résultat
-        setResult(CODE_RETOUR_PAGE2, retour);
-        finish();
+            Date date = Calendar.getInstance().getTime();
+
+            // Intent de retour
+            Intent retour = new Intent();
+            retour.putExtra("date", date.toString());
+
+            // Envoi du résultat
+            setResult(CODE_RETOUR_PAGE2, retour);
+            finish();
+        }
+
+        if (v.getId() == R.id.boutonLocalisation) {
+
+            // Vérifie que la permission est accordée
+            if (ActivityCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.ACCESS_FINE_LOCATION)
+                    != PackageManager.PERMISSION_GRANTED) {
+
+                // Demande la permission
+                ActivityCompat.requestPermissions(
+                        this,
+                        new String[]{Manifest.permission.ACCESS_FINE_LOCATION},
+                        CODE_PERMISSION_LOCATION
+                );
+                return;
+            }
+
+            // Tâche construite pour récupérer la position actuelle
+            Task<Location> tachePosAct = clientPosition.getCurrentLocation(
+                    Priority.PRIORITY_HIGH_ACCURACY,
+                    new CancellationTokenSource().getToken()
+            );
+
+            // Ajout de l’écouteur de succès
+            tachePosAct.addOnSuccessListener(this, new OnSuccessListener<Location>() {
+                @Override
+                /**
+                 * Récupère la position actuelle
+                 */
+                public void onSuccess(Location loc) {
+                    // position peut être null
+                    if (loc != null) {
+                        String message = "Latitude : " + loc.getLatitude()
+                                + "\nLongitude : " + loc.getLongitude();
+                        texteLocalisation.setText(message);
+                    } else {
+                        texteLocalisation.setText("Localisation non disponible 1");
+                    }
+                }
+            });
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode,
+                                           String[] permissions,
+                                           int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+
+        if (requestCode == CODE_PERMISSION_LOCATION) {
+            if (grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+
+                // Permission acceptée → on relance la localisation
+                boutonLocalisation.performClick();
+
+            } else {
+                texteLocalisation.setText("Localisation non disponible 2");
+            }
+        }
     }
 }
