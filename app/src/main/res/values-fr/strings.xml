@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--texte en francais -->
+    <string name="app_name">DémoMobile</string>
+    <string name="boutonRetour">Retour</string>
+    <string name="boutonLocalisation">Localisation</string>
+    <string name="button">Bonjour</string>
+    <string name="menuLangue">Anglais</string>
+</resources>

@@ -1,9 +1,35 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="Base.Theme.DémoMobile" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
+    <style name="Base.Theme.DemoMobile" parent="Theme.Material3.DayNight">
+
+
+    <!-- Customize your light theme here. -->
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <!-- Couleurs principales -->
+        <item name="colorPrimary">@color/blue_primary</item>
+        <item name="colorPrimaryDark">@color/blue_primary_dark</item>
+        <item name="colorAccent">@color/blue_accent</item>
+
+        <!-- Fond -->
+        <item name="android:windowBackground">@color/blue_background</item>
+
+        <!-- Texte -->
+        <item name="android:textColorPrimary">@color/blue_text</item>
+        <item name="android:textColorSecondary">@color/blue_primary_dark</item>
+
+        <!-- Boutons -->
+        <item name="materialButtonStyle">@style/BlueButton</item>
+
     </style>
 
-    <style name="Theme.DémoMobile" parent="Base.Theme.DémoMobile" />
+    <style name="Theme.DemoMobile" parent="Base.Theme.DemoMobile" />
+
+    <!-- Style bouton -->
+    <style name="BlueButton" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/blue_primary</item>
+        <item name="android:textColor">@color/blue_text</item>
+        <item name="cornerRadius">20dp</item>
+    </style>
+
+
 </resources>

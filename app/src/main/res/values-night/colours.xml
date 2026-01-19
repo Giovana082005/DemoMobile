@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Couleurs Dark -->
+    <color name="blue_background">#0A192F</color>  <!-- bleu nuit -->
+    <color name="blue_primary">#1E3A8A</color>
+    <color name="blue_primary_dark">#0F172A</color>
+    <color name="blue_accent">#38BDF8</color>
+
+    <color name="blue_text">#E0F2FE</color>
+</resources>
