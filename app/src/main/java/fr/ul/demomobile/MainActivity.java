@@ -1,10 +1,13 @@
 package fr.ul.demomobile;
 
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.util.Log;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
@@ -21,6 +24,9 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.snackbar.Snackbar;
+
+import java.util.Locale;
+
 public class MainActivity extends AppCompatActivity implements  View.OnClickListener{
     private ActivityResultLauncher<Intent> LanceurPhoto;
     private ActivityResultLauncher<Intent> lanceurPage2;
@@ -150,4 +156,45 @@ public class MainActivity extends AppCompatActivity implements  View.OnClickList
 
         }
     }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_langue, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+
+        if (item.getItemId() == R.id.menu_langue) {
+
+            Locale locale;
+            String langueActuelle = Locale.getDefault().getLanguage();
+
+            if (langueActuelle.equals("fr")) {
+                locale = new Locale("en");
+            } else {
+                locale = new Locale("fr");
+            }
+
+            Locale.setDefault(locale);
+
+            Configuration config = new Configuration();
+            config.setLocale(locale);
+
+            getResources().updateConfiguration(
+                    config,
+                    getResources().getDisplayMetrics()
+            );
+
+            // Recharge l’activité pour appliquer la langue
+            recreate();
+            return true;
+        }
+
+        return super.onOptionsItemSelected(item);
+    }
+
+
+
 }

@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">DémoMobile</string>
+    <string name="boutonLocalisation">Localisation</string>
+    <string name="button">Bonjour</string>
+    <string name="boutonRetour">Retour</string>
+    <string name="menuLangue">Anglais</string>
 </resources>
